@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>NOM-035 · Dashboard Administrativo</title>
+<meta name="description" content="Dashboard administrativo de resultados NOM-035-STPS-2018, Guía de Referencia III.">
+<meta name="theme-color" content="#111111">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+<!-- ===================== PANTALLA DE LOGIN ===================== -->
+<div id="login-screen" class="login-screen">
+  <div class="card login-card">
+    <span class="app-header__badge">NOM-035</span>
+    <h1 class="login-title">Dashboard Administrativo</h1>
+    <p class="muted">Acceso restringido. Inicia sesión con tu cuenta autorizada.</p>
+
+    <form id="form-login" novalidate>
+      <label class="field">
+        <span class="field__label">Usuario / correo</span>
+        <input type="text" id="input-usuario" name="usuario" autocomplete="username" placeholder="administrador" required>
+      </label>
+
+      <label class="field">
+        <span class="field__label">Contraseña</span>
+        <input type="password" id="input-password" name="password" autocomplete="current-password" placeholder="••••••" required>
+      </label>
+
+      <p class="error-text" id="login-error" hidden></p>
+
+      <button class="btn btn--primary btn--full" type="submit" id="btn-login">Iniciar sesión</button>
+    </form>
+
+    <p class="login-hint">
+      MVP: usuario <code>administrador</code> · contraseña <code>1234</code>
+      (credencial local temporal — ver README para activar Firebase Authentication).
+    </p>
+  </div>
+</div>
+
+<!-- ===================== DASHBOARD (protegido) ===================== -->
+<div id="dashboard-screen" class="dashboard-screen" hidden>
+
+  <header class="app-header">
+    <div class="app-header__inner app-header__inner--dashboard">
+      <div>
+        <span class="app-header__badge">NOM-035</span>
+        <h1 class="app-header__title">Dashboard · Guía de Referencia III</h1>
+      </div>
+      <div class="app-header__actions">
+        <span class="data-source-badge" id="data-source-badge">Datos de ejemplo (MVP)</span>
+        <button class="btn btn--ghost btn--small" id="btn-logout" type="button">Cerrar sesión</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="app-main app-main--wide">
+
+    <!-- KPIs -->
+    <section class="kpi-row" id="kpi-row" aria-label="Indicadores generales"></section>
+
+    <!-- Alertas -->
+    <section class="card" id="alerts-card">
+      <h2>Alertas de riesgo grupal</h2>
+      <p class="muted">Categorías y dominios clasificados en riesgo <strong>Alto</strong> o <strong>Muy alto</strong>, que requieren Programa de intervención conforme a la NOM-035.</p>
+      <div id="alerts-list" class="alerts-list"></div>
+    </section>
+
+    <!-- Gráficas -->
+    <section class="charts-grid">
+      <div class="card">
+        <h2>Puntaje promedio por Categoría</h2>
+        <p class="muted">Escala 0 = menor riesgo · 100% = máximo riesgo posible</p>
+        <div class="chart-wrap"><canvas id="chart-categorias"></canvas></div>
+      </div>
+      <div class="card">
+        <h2>Puntaje promedio por Dominio</h2>
+        <p class="muted">Escala 0 = menor riesgo · 100% = máximo riesgo posible</p>
+        <div class="chart-wrap chart-wrap--tall"><canvas id="chart-dominios"></canvas></div>
+      </div>
+    </section>
+
+    <!-- Tabla individual -->
+    <section class="card">
+      <div class="table-header">
+        <h2>Resultados individuales</h2>
+        <div class="table-filters">
+          <select id="filtro-departamento" aria-label="Filtrar por departamento">
+            <option value="">Todos los departamentos</option>
+          </select>
+          <select id="filtro-nivel" aria-label="Filtrar por nivel de riesgo">
+            <option value="">Todos los niveles</option>
+            <option value="Nulo">Nulo</option>
+            <option value="Bajo">Bajo</option>
+            <option value="Medio">Medio</option>
+            <option value="Alto">Alto</option>
+            <option value="Muy alto">Muy alto</option>
+          </select>
+          <button class="btn btn--ghost btn--small" id="btn-exportar" type="button">Descargar JSON</button>
+        </div>
+      </div>
+
+      <div class="table-scroll">
+        <table class="results-table" id="results-table">
+          <thead>
+            <tr>
+              <th></th>
+              <th>Nombre</th>
+              <th>Departamento</th>
+              <th>Puesto</th>
+              <th>Fecha</th>
+              <th>Puntaje total</th>
+              <th>Nivel de riesgo</th>
+            </tr>
+          </thead>
+          <tbody id="results-tbody"></tbody>
+        </table>
+      </div>
+      <p class="muted" id="results-empty" hidden>No hay registros que coincidan con el filtro.</p>
+    </section>
+
+  </main>
+
+  <footer class="app-footer">
+    <span>NOM-035-STPS-2018 · Guía de Referencia III · Dashboard MVP — clasificación de riesgo por dominio/categoría es proporcional y provisional (ver README)</span>
+  </footer>
+</div>
+
+<!-- Plantilla para el detalle expandible de cada fila -->
+<template id="template-detalle-fila">
+  <tr class="detail-row">
+    <td colspan="7">
+      <div class="detail-panel">
+        <div class="detail-panel__domains"></div>
+      </div>
+    </td>
+  </tr>
+</template>
+
+<script src="vendor/chart.umd.min.js"></script>
+<script src="js/questions.js"></script>
+<script src="js/scoring.js"></script>
+<script src="js/mock-data.js"></script>
+<script src="js/auth.js"></script>
+<script type="module" src="js/firebase-config.js"></script>
+<script src="js/dashboard.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
