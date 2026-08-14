@@ -39,13 +39,25 @@
         : 'Datos de ejemplo (MVP)';
     }
 
-    window.NOM035_DASHBOARD.render(registros);
+    try {
+      window.NOM035_DASHBOARD.render(registros);
+    } catch (err) {
+      // Si algo falla al dibujar (por ejemplo Chart.js no cargó), no
+      // dejamos una pantalla en blanco sin explicación.
+      console.error('Error al renderizar el dashboard:', err);
+      var main = document.querySelector('.app-main--wide');
+      if (main) {
+        main.insertAdjacentHTML('afterbegin',
+          '<div class="error-text">Ocurrió un error al cargar el dashboard (' + (err && err.message ? err.message : 'ver consola') + '). ' +
+          'Revisa que la carpeta <code>vendor/</code> se haya copiado junto con los demás archivos.</div>');
+      }
+    }
   }
 
   function initLoginForm() {
     $('form-login').addEventListener('submit', async function (e) {
       e.preventDefault();
-      var usuario = $('input-usuario').value.trim();
+      var usuario = $('input-usuario').value;
       var password = $('input-password').value;
       var btn = $('btn-login');
       var errorEl = $('login-error');
@@ -54,18 +66,27 @@
       btn.disabled = true;
       btn.textContent = 'Verificando…';
 
-      var resultado = await window.NOM035_AUTH.intentarLogin(usuario, password);
+      try {
+        var resultado = await window.NOM035_AUTH.intentarLogin(usuario, password);
 
-      btn.disabled = false;
-      btn.textContent = 'Iniciar sesión';
+        if (!resultado.ok) {
+          errorEl.textContent = resultado.error || 'No se pudo iniciar sesión.';
+          errorEl.hidden = false;
+          return;
+        }
 
-      if (!resultado.ok) {
-        errorEl.textContent = resultado.error || 'No se pudo iniciar sesión.';
+        await mostrarDashboard();
+      } catch (err) {
+        // Cualquier falla inesperada (por ejemplo almacenamiento del
+        // navegador bloqueado) se muestra en vez de dejar el botón
+        // colgado en "Verificando…" sin explicación.
+        console.error('Error inesperado al iniciar sesión:', err);
+        errorEl.textContent = 'Ocurrió un error inesperado (' + (err && err.message ? err.message : 'ver consola del navegador') + '). Intenta de nuevo.';
         errorEl.hidden = false;
-        return;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Iniciar sesión';
       }
-
-      mostrarDashboard();
     });
   }
 
